@@ -1,5 +1,7 @@
-﻿using Fretefy.Test.Domain.Entities;
+﻿using Fretefy.Test.Domain.DTOs;
+using Fretefy.Test.Domain.Entities;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Fretefy.Test.Domain.Interfaces.Repositories
@@ -13,5 +15,8 @@ namespace Fretefy.Test.Domain.Interfaces.Repositories
         Regiao Update(Regiao entity);
         bool Delete(Guid id);
         bool ExistsByName(string nome, Guid? ignoreId = null);
+        RegiaoResponse GetByIdWithCidadesInfo(Guid id);
+        IEnumerable<RegiaoResponse> ListWithCidadesInfo();
+        bool BulkUpdateStatus(IEnumerable<Guid> ids, bool ativo);
     }
 }

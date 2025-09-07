@@ -1,7 +1,9 @@
-﻿using Fretefy.Test.Domain.Entities;
+﻿using Fretefy.Test.Domain.DTOs;
+using Fretefy.Test.Domain.Entities;
 using Fretefy.Test.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Fretefy.Test.Infra.EntityFramework.Repositories
@@ -54,8 +56,7 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
             var entity = GetById(id);
             if (entity == null) return false;
 
-            entity.Ativo = false;
-            _dbSet.Update(entity);
+            _dbSet.Remove(entity);
             _dbContext.SaveChanges();
             return true;
         }
@@ -66,6 +67,76 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
                 r.Nome == nome &&
                 r.Ativo &&
                 (!ignoreId.HasValue || r.Id != ignoreId.Value));
+        }
+
+        public RegiaoResponse GetByIdWithCidadesInfo(Guid id)
+        {
+            var regiao = _dbSet
+                .Where(r => r.Id == id)
+                .Include(r => r.Cidades)
+                .ThenInclude(rc => rc.Cidade)
+                .FirstOrDefault();
+
+            if (regiao == null) return null;
+
+            return new RegiaoResponse
+            {
+                Id = regiao.Id,
+                Nome = regiao.Nome,
+                Ativo = regiao.Ativo,
+                Cidades = regiao.Cidades?.Select(rc => new RegiaoCidadeResponse
+                {
+                    Id = rc.Id,
+                    RegiaoId = rc.RegiaoId,
+                    CidadeId = rc.CidadeId,
+                    CidadeNome = rc.Cidade?.Nome,
+                    CidadeUF = rc.Cidade?.UF
+                }).ToList() ?? new List<RegiaoCidadeResponse>()
+            };
+        }
+
+        public IEnumerable<RegiaoResponse> ListWithCidadesInfo()
+        {
+            var regioes = _dbSet
+                .Include(r => r.Cidades)
+                .ThenInclude(rc => rc.Cidade)
+                .ToList();
+
+            return regioes.Select(regiao => new RegiaoResponse
+            {
+                Id = regiao.Id,
+                Nome = regiao.Nome,
+                Ativo = regiao.Ativo,
+                Cidades = regiao.Cidades?.Select(rc => new RegiaoCidadeResponse
+                {
+                    Id = rc.Id,
+                    RegiaoId = rc.RegiaoId,
+                    CidadeId = rc.CidadeId,
+                    CidadeNome = rc.Cidade?.Nome,
+                    CidadeUF = rc.Cidade?.UF
+                }).ToList() ?? new List<RegiaoCidadeResponse>()
+            });
+        }
+
+        public bool BulkUpdateStatus(IEnumerable<Guid> ids, bool ativo)
+        {
+            var idsList = ids?.ToList();
+            if (idsList == null || !idsList.Any())
+                return false;
+
+            var regioes = _dbSet.Where(r => idsList.Contains(r.Id)).ToList();
+
+            if (!regioes.Any())
+                return false;
+
+            foreach (var regiao in regioes)
+            {
+                regiao.Ativo = ativo;
+            }
+
+            _dbSet.UpdateRange(regioes);
+            _dbContext.SaveChanges();
+            return true;
         }
     }
 }

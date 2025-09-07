@@ -1,4 +1,5 @@
-﻿using Fretefy.Test.Domain.Entities;
+﻿using Fretefy.Test.Domain.DTOs;
+using Fretefy.Test.Domain.Entities;
 using System;
 using System.Collections.Generic;
 
@@ -6,11 +7,12 @@ namespace Fretefy.Test.Domain.Interfaces
 {
     public interface IRegiaoService
     {
-        IEnumerable<Regiao> List();
-        Regiao GetById(Guid id);
-        Regiao Create(Regiao regiao);
-        Regiao Update(Regiao regiao);
+        RegiaoResponse Get(Guid id);
+        IEnumerable<RegiaoResponse> List();
+        RegiaoResponse Create(Regiao regiao);
+        RegiaoResponse Update(Regiao regiao);
         bool Delete(Guid id);
-        string Export();
+        bool ActivateRegioes(IEnumerable<Guid> ids);
+        bool DeactivateRegioes(IEnumerable<Guid> ids);
     }
 }
