@@ -3,6 +3,7 @@ using Fretefy.Test.Domain.Entities;
 using Fretefy.Test.Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 
 namespace Fretefy.Test.WebApi.Controllers
 {
@@ -44,12 +45,17 @@ namespace Fretefy.Test.WebApi.Controllers
             {
                 return BadRequest(ex.Message);
             }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(Guid id, [FromBody] Regiao regiao)
         {
-            if (id != regiao.Id) return BadRequest("ID mismatch");
+            if (id != regiao.Id)
+                return BadRequest("ID mismatch");
 
             try
             {
@@ -59,6 +65,14 @@ namespace Fretefy.Test.WebApi.Controllers
             catch (InvalidOperationException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
             }
         }
 

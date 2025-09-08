@@ -19,12 +19,12 @@ export class RegiaoService {
   }
 
   createRegiao(regiaoDto: RegiaoCreateDto): Observable<Regiao> {
-  return this.api.post<Regiao>('api/regiao', regiaoDto);
-}
+    return this.api.post<Regiao>('api/regiao', regiaoDto);
+  }
 
-updateRegiao(regiaoDto: RegiaoUpdateDto): Observable<Regiao> {
-  return this.api.put<Regiao>(`api/regiao/${regiaoDto.id}`, regiaoDto);
-}
+  updateRegiao(regiaoDto: RegiaoUpdateDto): Observable<Regiao> {
+    return this.api.put<Regiao>(`api/regiao/${regiaoDto.id}`, regiaoDto);
+  }
 
   deleteRegiao(id: string): Observable<any> {
     return this.api.delete(`api/regiao/${id}`);

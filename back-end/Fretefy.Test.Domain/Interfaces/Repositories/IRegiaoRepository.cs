@@ -18,5 +18,6 @@ namespace Fretefy.Test.Domain.Interfaces.Repositories
         RegiaoResponse GetByIdWithCidadesInfo(Guid id);
         IEnumerable<RegiaoResponse> ListWithCidadesInfo();
         bool BulkUpdateStatus(IEnumerable<Guid> ids, bool ativo);
+        IEnumerable<Cidade> GetCidadesEmOutrasRegioes(List<Guid> cidadeIds, Guid? regiaoId = null);
     }
 }

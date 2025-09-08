@@ -173,5 +173,24 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
             _dbContext.SaveChanges();
             return true;
         }
+
+        public IEnumerable<Cidade> GetCidadesEmOutrasRegioes(List<Guid> cidadeIds, Guid? regiaoId = null)
+        {
+            var query = _dbContext.Set<RegiaoCidade>()
+                .Where(rc => cidadeIds.Contains(rc.CidadeId))
+                .Include(rc => rc.Cidade)
+                .AsQueryable();
+
+            // Exclui a região atual (para updates)
+            if (regiaoId.HasValue)
+            {
+                query = query.Where(rc => rc.RegiaoId != regiaoId.Value);
+            }
+
+            return query
+                .Select(rc => rc.Cidade)
+                .Distinct()
+                .ToList();
+        }
     }
 }

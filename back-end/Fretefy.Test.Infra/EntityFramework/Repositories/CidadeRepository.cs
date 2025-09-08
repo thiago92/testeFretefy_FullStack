@@ -1,6 +1,7 @@
 ﻿using Fretefy.Test.Domain.Entities;
 using Fretefy.Test.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,6 +30,17 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
         {
 
             return _dbSet.Where(w => EF.Functions.Like(w.Nome, $"%{terms}%") || EF.Functions.Like(w.UF, $"%{terms}%"));
+        }
+
+        public IEnumerable<Cidade> GetByIds(List<Guid> ids)
+        {
+            if (ids == null || !ids.Any())
+                return Enumerable.Empty<Cidade>();
+
+            return _dbSet
+                .Where(c => ids.Contains(c.Id))
+                .AsNoTracking()
+                .ToList();
         }
     }
 }

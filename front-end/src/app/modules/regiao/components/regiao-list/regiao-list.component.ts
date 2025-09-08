@@ -17,6 +17,7 @@ export class RegiaoListComponent implements OnInit {
   selectedRegioes: Set<string> = new Set();
   isLoading = true;
   error: string | null = null;
+  success: string | null = null;
 
   constructor(
     private regiaoService: RegiaoService,
@@ -105,31 +106,65 @@ export class RegiaoListComponent implements OnInit {
   }
 
   private salvarRegiao(regiaoData: any, existingId?: string): void {
+    // Limpa mensagens anteriores
+    this.error = null;
+    this.success = null;
+
     if (existingId) {
-      // UPDATE - inclui o ID
       const updateDto: RegiaoUpdateDto = {
         id: existingId,
         nome: regiaoData.nome,
         ativo: regiaoData.ativo,
         cidades: regiaoData.cidades.map((c: any) => ({ 
-          cidadeId: c.cidadeId || c.id // Adapte conforme a estrutura retornada pelo modal
+          cidadeId: c.cidadeId || c.id
         }))
       };
+      
       this.regiaoService.updateRegiao(updateDto).subscribe({
-        next: () => this.refreshList(),
-        error: (err) => console.error('Erro:', err)
+        next: () => {
+          this.success = 'Região atualizada com sucesso!';
+          this.refreshList();
+          
+          // Opcional: Limpar mensagem após alguns segundos
+          setTimeout(() => {
+            this.success = null;
+          }, 5000);
+        },
+        error: (err: any) => {
+          this.error = err.error;
+          console.error('Erro:', err.error);
+          
+          // Opcional: Limpar mensagem de erro após alguns segundos
+          setTimeout(() => {
+            this.error = null;
+          }, 8000);
+        }
       });
     } else {
-      // CREATE - não inclui o ID
       const createDto: RegiaoCreateDto = {
         nome: regiaoData.nome,
         cidades: regiaoData.cidades.map((c: any) => ({ 
-          cidadeId: c.cidadeId || c.id // Adapte conforme a estrutura retornada pelo modal
+          cidadeId: c.cidadeId || c.id
         }))
       };
+      
       this.regiaoService.createRegiao(createDto).subscribe({
-        next: () => this.refreshList(),
-        error: (err) => console.error('Erro:', err)
+        next: () => {
+          this.success = 'Região criada com sucesso!';
+          this.refreshList();
+          
+          setTimeout(() => {
+            this.success = null;
+          }, 5000);
+        },
+        error: (err: any) => {
+          this.error = err.error;
+          console.error('Erro:', err.error);
+          
+          setTimeout(() => {
+            this.error = null;
+          }, 8000);
+        }
       });
     }
   }
