@@ -29,11 +29,10 @@ namespace Fretefy.Test.Domain.Services
 
         public RegiaoResponse Create(Regiao regiao)
         {
-            // Validação de nome duplicado
+
             if (_regiaoRepository.ExistsByName(regiao.Nome))
                 throw new InvalidOperationException("Já existe uma região com este nome.");
 
-            // Validação de cidades duplicadas
             ValidarCidadesParaRegiao(regiao.Cidades);
 
             var createdRegiao = _regiaoRepository.Insert(regiao);
@@ -42,11 +41,10 @@ namespace Fretefy.Test.Domain.Services
 
         public RegiaoResponse Update(Regiao regiao)
         {
-            // Validação de nome duplicado
+
             if (_regiaoRepository.ExistsByName(regiao.Nome, regiao.Id))
                 throw new InvalidOperationException("Já existe uma região com este nome.");
 
-            // Validação de cidades duplicadas
             ValidarCidadesParaRegiao(regiao.Cidades, regiao.Id);
 
             var updatedRegiao = _regiaoRepository.Update(regiao);
@@ -75,7 +73,6 @@ namespace Fretefy.Test.Domain.Services
 
             var cidadeIds = cidades.Select(c => c.CidadeId).Distinct().ToList();
 
-            // Verifica se as cidades já estão em outras regiões
             var cidadesDuplicadas = _regiaoRepository.GetCidadesEmOutrasRegioes(cidadeIds, regiaoId);
 
             if (cidadesDuplicadas.Any())

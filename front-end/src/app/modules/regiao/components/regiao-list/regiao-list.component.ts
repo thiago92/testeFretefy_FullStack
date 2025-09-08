@@ -6,6 +6,7 @@ import { RegiaoService } from 'src/app/services/regiao.service';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
 import { RegiaoModalComponent } from '../regiao-modal/regiao-modal.component';
 import { CidadesModalComponent } from '../cidade-modal/cidades-modal.component';
+import { ExportService } from 'src/app/services/export.service';
 
 @Component({
   selector: 'app-regiao-list',
@@ -21,7 +22,8 @@ export class RegiaoListComponent implements OnInit {
 
   constructor(
     private regiaoService: RegiaoService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private exportService: ExportService
   ) {
     this.regioes$ = this.regiaoService.getRegioes();
   }
@@ -43,7 +45,6 @@ export class RegiaoListComponent implements OnInit {
   openModal(regiao?: Regiao): void {
     const modalRef = this.modalService.open(RegiaoModalComponent, { size: 'lg' });
     
-    // Envie apenas os dados necessários para o modal
     modalRef.componentInstance.regiao = regiao ? { 
       ...regiao 
     } : { 
@@ -106,7 +107,6 @@ export class RegiaoListComponent implements OnInit {
   }
 
   private salvarRegiao(regiaoData: any, existingId?: string): void {
-    // Limpa mensagens anteriores
     this.error = null;
     this.success = null;
 
@@ -125,7 +125,6 @@ export class RegiaoListComponent implements OnInit {
           this.success = 'Região atualizada com sucesso!';
           this.refreshList();
           
-          // Opcional: Limpar mensagem após alguns segundos
           setTimeout(() => {
             this.success = null;
           }, 5000);
@@ -134,7 +133,6 @@ export class RegiaoListComponent implements OnInit {
           this.error = err.error;
           console.error('Erro:', err.error);
           
-          // Opcional: Limpar mensagem de erro após alguns segundos
           setTimeout(() => {
             this.error = null;
           }, 8000);
@@ -197,16 +195,30 @@ export class RegiaoListComponent implements OnInit {
   openCidadesModal(regiao: Regiao): void {
     const modalRef = this.modalService.open(CidadesModalComponent, { size: 'lg' });
     
-    // Converte RegiaoCidade[] para Cidade[]
     const cidades = regiao.cidades?.map(rc => ({
       id: rc.cidadeId,
       nome: rc.cidadeNome || 'Nome não disponível',
       uf: rc.cidadeUF || 'UF não disponível'
     })) || [];
     
-    console.log('Cidades convertidas:', cidades); // Para debug
-    
     modalRef.componentInstance.cidades = cidades;
     modalRef.componentInstance.regiaoNome = regiao.nome;
+  }
+
+   exportToExcel(): void {
+    this.regioes$.subscribe(regioes => {
+
+      const dataToExport = regioes.map(regiao => ({
+        'Nome': regiao.nome,
+        'Status': regiao.ativo ? 'Ativa' : 'Inativa',
+        'Quantidade de Cidades': regiao.cidades?.length || 0,
+        'Cidades': regiao.cidades?.map(c => c.cidadeNome).join(', ') || 'Nenhuma'
+      }));
+
+      this.exportService.exportToExcel(dataToExport, 'regioes');
+      
+      this.success = 'Exportação realizada com sucesso!';
+      setTimeout(() => this.success = null, 3000);
+    });
   }
 }

@@ -47,18 +47,15 @@ export class RegiaoModalComponent implements OnInit {
         ativo: this.regiao.ativo !== undefined ? this.regiao.ativo : true
       });
 
-      // Limpa o array de cidades existente
       while (this.cidadesFormArray.length !== 0) {
         this.cidadesFormArray.removeAt(0);
       }
 
-      // Adiciona as cidades ao form
       if (this.regiao.cidades && this.regiao.cidades.length > 0) {
         this.regiao.cidades.forEach(cidade => {
           this.addCidade(cidade.cidadeId);
         });
       } else {
-        // Adiciona um campo vazio para nova região
         this.addCidade();
       }
     }

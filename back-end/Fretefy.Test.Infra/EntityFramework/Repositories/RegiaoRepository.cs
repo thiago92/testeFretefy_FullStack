@@ -46,7 +46,7 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
 
         public Regiao Update(Regiao entity)
         {
-            // Carrega a entidade existente com suas cidades
+
             var existingRegiao = _dbSet
                 .Include(r => r.Cidades)
                 .FirstOrDefault(r => r.Id == entity.Id);
@@ -54,22 +54,18 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
             if (existingRegiao == null)
                 throw new InvalidOperationException("Região não encontrada");
 
-            // Atualiza propriedades simples
             existingRegiao.Nome = entity.Nome;
             existingRegiao.Ativo = entity.Ativo;
 
-            // Remove cidades que não estão mais na nova lista
             var cidadesParaRemover = existingRegiao.Cidades
                 .Where(ec => !entity.Cidades.Any(c => c.CidadeId == ec.CidadeId))
                 .ToList();
 
             foreach (var cidade in cidadesParaRemover)
             {
-                // Use Entry em vez de RegiaoCidades.Remove
                 _dbContext.Entry(cidade).State = EntityState.Deleted;
             }
 
-            // Adiciona novas cidades
             foreach (var cidadeDto in entity.Cidades)
             {
                 if (!existingRegiao.Cidades.Any(ec => ec.CidadeId == cidadeDto.CidadeId))
@@ -181,7 +177,6 @@ namespace Fretefy.Test.Infra.EntityFramework.Repositories
                 .Include(rc => rc.Cidade)
                 .AsQueryable();
 
-            // Exclui a região atual (para updates)
             if (regiaoId.HasValue)
             {
                 query = query.Where(rc => rc.RegiaoId != regiaoId.Value);
