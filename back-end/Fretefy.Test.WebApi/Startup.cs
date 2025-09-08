@@ -23,6 +23,16 @@ namespace Fretefy.Test.WebApi
                 options.UseSqlite("Data Source=Data\\Test.db");
             });
 
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular",
+                    builder => builder
+                        .WithOrigins("http://localhost:4200")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials());
+            });
+
             ConfigureInfraService(services);
             ConfigureDomainService(services);
 
@@ -48,6 +58,8 @@ namespace Fretefy.Test.WebApi
             {
                 app.UseDeveloperExceptionPage();
             }
+
+            app.UseCors("AllowAngular");
 
             app.UseRouting();
 

@@ -1,0 +1,63 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ isEdit ? 'Editar' : 'Nova' }} Região</h5>
+  <button type="button" class="btn-close" (click)="onCancel()"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="regiaoForm" (ngSubmit)="onSubmit()">
+
+    <div class="mb-3">
+      <label class="form-label">Nome da Região *</label>
+      <input type="text" class="form-control" formControlName="nome" 
+             [class.is-invalid]="submitted && regiaoForm.get('nome')?.invalid">
+      <div *ngIf="submitted && regiaoForm.get('nome')?.invalid" class="invalid-feedback">
+        Nome é obrigatório
+      </div>
+    </div>
+
+    <div class="mb-3 form-check">
+      <input type="checkbox" class="form-check-input" formControlName="ativo">
+      <label class="form-check-label">Região ativa</label>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Cidades *</label>
+      
+      <div formArrayName="cidades">
+        <div *ngFor="let cidade of cidadesFormArray.controls; let i = index" class="mb-2">
+          <div class="input-group">
+            <select class="form-control" [formControlName]="i"
+                    [class.is-invalid]="submitted && cidade.invalid">
+              <option value="">Selecione uma cidade</option>
+              <option *ngFor="let c of todasCidades" [value]="c.id">
+                {{ c.nome }} - {{ c.uf }}
+              </option>
+            </select>
+            
+            <button type="button" class="btn btn-outline-danger" 
+                    (click)="removeCidade(i)" *ngIf="cidadesFormArray.length > 1">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          
+          <div *ngIf="submitted && cidade.invalid" class="invalid-feedback d-block">
+            Cidade é obrigatória
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-outline-primary btn-sm mt-2" 
+              (click)="addCidade()">
+        <i class="fas fa-plus"></i> Adicionar Cidade
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="onSubmit()">
+    <span>{{ regiaoForm.get('id')?.value ? 'Atualizar' : 'Criar' }} Região</span>
+  </button>
+</div>

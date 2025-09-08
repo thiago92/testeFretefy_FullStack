@@ -16,6 +16,10 @@ const routes: Routes = [
     path: 'regiao',
     loadChildren: () => import('./modules/regiao/regiao.module').then(m => m.RegiaoModule)
   },
+  {
+    path: 'cidade',
+    loadChildren: () => import('./modules/cidade/cidade.module').then(m => m.CidadeModule)
+  },
   { 
     path: '**', 
     redirectTo: '/home' 
